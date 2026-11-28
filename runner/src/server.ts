@@ -242,6 +242,17 @@ app.put<{
   }
 
   const filePath = safeWorkspacePath(body.path);
+  const currentFiles = await sandbox.fs.list(WORKSPACE_ROOT, { depth: 6 });
+  const alreadyExists = currentFiles.items.some((file) => file.path === filePath);
+  if (
+    !alreadyExists &&
+    currentFiles.items.filter((file) => !file.isDir).length >= MAX_FILES
+  ) {
+    return reply.code(413).send({
+      error: `Workspace file limit (${MAX_FILES}) reached.`,
+    });
+  }
+
   const parent = path.posix.dirname(filePath);
   await sandbox.exec({ argv: ["mkdir", "-p", parent] });
   await sandbox.fs.writeText(filePath, body.content, { atomic: true });
