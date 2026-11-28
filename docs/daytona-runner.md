@@ -37,10 +37,10 @@ cd runner
 cp .env.example .env
 # Fill DAYTONA_API_KEY and RUNNER_JWT_SECRET.
 npm install
-npm run dev
 # Build the reusable learner runtime image once:
 npm run build:sandbox-image
-# Copy the printed DAYTONA_IMAGE=img_... value into the runner deployment environment.
+# Set the printed DAYTONA_IMAGE=img_... value in .env.
+npm run dev
 ```
 
 The health endpoint is `GET /health`.
