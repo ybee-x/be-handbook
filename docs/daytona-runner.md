@@ -27,7 +27,7 @@ The runner must be deployed as a private backend service. Do not expose the Dayt
 
 - Node.js 22.15 or later.
 - A Daytona project and API key.
-- A Daytona default image configured for the project, or a registered image supplied as `DAYTONA_IMAGE`. The image must contain Node.js 22+, npm, and any system tools required by the lesson.
+- Build the included Node/Fastify/Drizzle learner image once and configure its returned image ID as `DAYTONA_IMAGE`.
 - A platform-side JWT issuer that signs HS256 tokens with the same `RUNNER_JWT_SECRET`.
 
 ## Run locally
@@ -38,6 +38,9 @@ cp .env.example .env
 # Fill DAYTONA_API_KEY and RUNNER_JWT_SECRET.
 npm install
 npm run dev
+# Build the reusable learner runtime image once:
+npm run build:sandbox-image
+# Copy the printed DAYTONA_IMAGE=img_... value into the runner deployment environment.
 ```
 
 The health endpoint is `GET /health`.
@@ -167,6 +170,7 @@ The current repository has no visible authentication/session or durable applicat
 - Configure Daytona resource quotas and project spending budgets before onboarding learners.
 - Use signed private preview links rather than public preview ports.
 - The first version stores workspace files on the persistent Daytona sandbox disk. For stronger durability and independent retention, add a separate object-storage or volume-backed project snapshot workflow before treating sandbox disks as the only copy of learner work.
+- The included runtime image preinstalls Node.js 22, npm, Git, PostgreSQL client tools, Fastify, Drizzle ORM, pg, dotenv, Zod, tsx, TypeScript, and drizzle-kit. It does not run a PostgreSQL server; provision a separate isolated database for SQL lessons.
 - Add terminal PTY streaming, process-log streaming, database provisioning/inspection, idle cleanup, concurrency quotas, and integration tests as the next milestones.
 
 ## Current implementation boundary
